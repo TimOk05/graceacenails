@@ -1,0 +1,28 @@
+name: Check published demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-published-demo.yml']
+  deployment_status:
+
+permissions: {}
+
+jobs:
+  public-page:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the public page and its assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          site="https://timok05.github.io/graceacenails"
+          curl --retry 8 --retry-all-errors --retry-delay 4 --max-time 10 -fsSL "$site/" -o "$RUNNER_TEMP/page.html"
+          grep -Fq 'Grace Ace Nails | Custom nail art in Bristol' "$RUNNER_TEMP/page.html"
+          grep -Fq '77995_graceacenails_nail-salon_1033813_bristol' "$RUNNER_TEMP/page.html"
+          for file in app.js styles.css assets/campaign.webp assets/ace.svg assets/tier-{1..4}.svg assets/fonts/{fraunces-latin,fraunces-italic-latin,manrope-latin}.woff2; do
+            curl --retry 2 -fsSL "$site/$file" -o "$RUNNER_TEMP/asset"
+            test -s "$RUNNER_TEMP/asset"
+          done
