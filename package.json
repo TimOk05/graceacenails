@@ -1,0 +1,12 @@
+{
+  "name": "grace-ace-nails-demo",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node tests/demo.cjs",
+    "check": "node --check app.js && node --check tests/demo.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1"
+  }
+}
